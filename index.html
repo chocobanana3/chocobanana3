@@ -18,7 +18,7 @@
     
     <meta property="og:image" content="https://chocobanana3.works/images/ogp.png">
     <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://unpkg.com/lucide@1.94.0/dist/umd/lucide.min.js"></script>
     
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -228,11 +228,11 @@
             </div>
             
             <div class="flex flex-col gap-2 items-start md:items-end">
-                <div class="flex flex-wrap gap-2" id="filter-container">
-                    <button data-filter="all"     class="filter-btn px-5 py-2 text-sm font-bold transition-all duration-300 rounded-full border-2 border-[#EFEBE9] bg-[#4E342E] text-[#FACC15]">ALL</button>
-                    <button data-filter="mv"      class="filter-btn px-5 py-2 text-sm font-bold transition-all duration-300 rounded-full border-2 border-[#EFEBE9] hover:border-[#4E342E] text-[#8D6E63] hover:text-[#4E342E]">Music Video</button>
-                    <button data-filter="vjol"    class="filter-btn px-5 py-2 text-sm font-bold transition-all duration-300 rounded-full border-2 border-[#EFEBE9] hover:border-[#4E342E] text-[#8D6E63] hover:text-[#4E342E]">VJ・OL</button>
-                    <button data-filter="graphic" class="filter-btn px-5 py-2 text-sm font-bold transition-all duration-300 rounded-full border-2 border-[#EFEBE9] hover:border-[#4E342E] text-[#8D6E63] hover:text-[#4E342E]">Graphic</button>
+                <div class="flex flex-nowrap md:flex-wrap gap-1.5 md:gap-2 overflow-x-auto max-w-full" id="filter-container">
+                    <button data-filter="all"     class="filter-btn shrink-0 whitespace-nowrap px-3 py-1.5 text-xs md:px-5 md:py-2 md:text-sm font-bold transition-all duration-300 rounded-full border-2 border-[#EFEBE9] bg-[#4E342E] text-[#FACC15]">ALL</button>
+                    <button data-filter="mv"      class="filter-btn shrink-0 whitespace-nowrap px-3 py-1.5 text-xs md:px-5 md:py-2 md:text-sm font-bold transition-all duration-300 rounded-full border-2 border-[#EFEBE9] hover:border-[#4E342E] text-[#8D6E63] hover:text-[#4E342E]">Music Video</button>
+                    <button data-filter="vjol"    class="filter-btn shrink-0 whitespace-nowrap px-3 py-1.5 text-xs md:px-5 md:py-2 md:text-sm font-bold transition-all duration-300 rounded-full border-2 border-[#EFEBE9] hover:border-[#4E342E] text-[#8D6E63] hover:text-[#4E342E]">VJ・OL</button>
+                    <button data-filter="graphic" class="filter-btn shrink-0 whitespace-nowrap px-3 py-1.5 text-xs md:px-5 md:py-2 md:text-sm font-bold transition-all duration-300 rounded-full border-2 border-[#EFEBE9] hover:border-[#4E342E] text-[#8D6E63] hover:text-[#4E342E]">Graphic</button>
                 </div>
                 <!-- 年フィルター：WORKSデータの年から自動生成されます -->
                 <div class="flex flex-wrap gap-1.5" id="year-filter-container"></div>
@@ -241,6 +241,11 @@
 
         <div id="works-grid" class="grid grid-cols-1 md:grid-cols-2 gap-8">
             </div>
+
+        <!-- 作品が多いときは最初に一部だけ表示し、ボタンで続きを表示します -->
+        <div class="mt-10 flex justify-center">
+            <button id="view-more-btn" class="hidden px-8 py-3 text-sm font-bold rounded-full border-2 border-[#4E342E] text-[#4E342E] hover:bg-[#4E342E] hover:text-[#FACC15] transition-all duration-300">View more</button>
+        </div>
 
         <div class="mt-16 pt-8 border-t border-[#EFEBE9]">
             <p class="text-xs font-bold tracking-widest text-[#8D6E63] mb-3">CLIENTS</p>
@@ -898,6 +903,15 @@
                 youtubeId: "6Ae-pU1Q5j4",
                 localVideos: ["./movie/28.mp4"]
             },
+            {
+                id: 33,
+                type: "vjol",
+                year: "2026",
+                title: "「Happy Halloweeeen 浦島坂田幽霊船 ～ぼくたち魔法少年うしさせいんと☆みるきぃず 超特大しゅうぱぁまっくすだいだいだいしゅきぱわぁ chuuuuuuuuuu…にゅ？い、いかん！魔力が足りぬ！「えむピくれぴ♡んぅう満ちち☆彡」～」",
+                client: "浦島坂田船",
+                Director: "ふゆう",
+                customThumb: "./images/11.png"
+            },
 
 
             // ============== Graphic ==============
@@ -1202,7 +1216,7 @@
                 if(work.youtubeId) {
                     videoArea.innerHTML = `<iframe width="100%" height="100%" src="https://www.youtube.com/embed/${work.youtubeId}?autoplay=1&rel=0" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
                 } else if (work.customThumb) {
-                    videoArea.innerHTML = `<img src="${work.customThumb}" class="w-full h-full object-contain bg-black/5">`;
+                    videoArea.innerHTML = `<img src="${optimizedImage(work.customThumb, 'large')}" onerror="this.onerror=null; this.src='${work.customThumb}';" class="w-full h-full object-contain bg-black/5">`;
                 } else {
                     videoArea.innerHTML = `<div class="text-[#8D6E63] font-bold">No Media Available</div>`;
                 }
@@ -1219,6 +1233,13 @@
                         // widgets.jsが読み込まれていれば埋め込みを描画する
                         if (window.twttr && window.twttr.widgets) {
                             window.twttr.widgets.load(tweetEmbed);
+                        } else if (!document.getElementById('twitter-wjs')) {
+                            // 初回だけ読み込む（ページを開いた時点では読み込まない＝軽量化）
+                            const tw = document.createElement('script');
+                            tw.id = 'twitter-wjs';
+                            tw.async = true;
+                            tw.src = 'https://platform.twitter.com/widgets.js';
+                            document.body.appendChild(tw);
                         }
                     } else {
                         tweetSection.classList.add('hidden');
@@ -1262,8 +1283,22 @@
 
         // Render Works
         const gridContainer = document.getElementById('works-grid');
+
+        // 最初に表示する作品数と、View moreで追加する数
+        const WORKS_PER_PAGE = 8;
+        let currentFilteredWorks = [];
+        let shownCount = 0;
+
+        // 軽量版画像のパスを作る（./images/5.png → ./images/thumb/5.webp）
+        // 軽量版が無い画像は onerror で元の画像に戻ります
+        function optimizedImage(path, size) {
+            const m = path && path.match(/^(.*\/images\/)([^\/]+)\.(png|jpe?g)$/i);
+            return m ? `${m[1]}${size}/${m[2]}.webp` : path;
+        }
+
         function renderWorks(typeFilter, yearFilter) {
             gridContainer.innerHTML = '';
+            shownCount = 0;
 
             // タイプ・年それぞれで絞り込み（'all'の場合はそのジャンル/年は絞り込まない）
             let filteredWorks = WORKS.filter(work => {
@@ -1278,12 +1313,22 @@
                 return b.id - a.id;
             });
 
-            filteredWorks.forEach(work => {
+            currentFilteredWorks = filteredWorks;
+            showMoreWorks();
+        }
+
+        function showMoreWorks() {
+            const nextWorks = currentFilteredWorks.slice(shownCount, shownCount + WORKS_PER_PAGE);
+            nextWorks.forEach((work, i) => {
+                const isFirstView = (shownCount === 0 && i < 2); // 最初に見える2枚はすぐ読み込む
                 let thumbnailUrl = '';
+                let fallbackUrl = '';
                 if (work.customThumb) {
-                    thumbnailUrl = work.customThumb;
+                    thumbnailUrl = optimizedImage(work.customThumb, 'thumb');
+                    fallbackUrl = work.customThumb;
                 } else if (work.youtubeId) {
-                    thumbnailUrl = `https://img.youtube.com/vi/${work.youtubeId}/maxresdefault.jpg`;
+                    thumbnailUrl = `https://i.ytimg.com/vi/${work.youtubeId}/sddefault.jpg`;
+                    fallbackUrl = `https://i.ytimg.com/vi/${work.youtubeId}/hqdefault.jpg`;
                 } else {
                     thumbnailUrl = 'https://via.placeholder.com/640x360?text=No+Image';
                 }
@@ -1297,8 +1342,10 @@
                     <div class="aspect-video w-full bg-[#EFEBE9] relative overflow-hidden">
                         <img src="${thumbnailUrl}" 
                              alt="${work.title}" 
+                             width="960" height="540"
+                             loading="${isFirstView ? 'eager' : 'lazy'}" decoding="async"
                              class="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-110" 
-                             onerror="this.onerror=null; this.src='https://img.youtube.com/vi/${work.youtubeId}/hqdefault.jpg';">
+                             onerror="this.onerror=null; ${fallbackUrl ? `this.src='${fallbackUrl}';` : ''}">
                         <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-6">
                             <div class="self-start bg-[#FACC15] text-[#4E342E] text-[10px] px-2 py-1 rounded font-bold uppercase tracking-wider mb-2 transform translate-y-4 group-hover:translate-y-0 transition-transform duration-300 delay-100">
                                 ${CATEGORY_LABELS[work.type] || work.type}
@@ -1318,10 +1365,15 @@
                 workEl.addEventListener('click', () => window.openWorksModal(work));
                 gridContainer.appendChild(workEl);
             });
+            shownCount += nextWorks.length;
+            // まだ続きがあるときだけ View more を表示
+            const viewMoreBtn = document.getElementById('view-more-btn');
+            viewMoreBtn.classList.toggle('hidden', shownCount >= currentFilteredWorks.length);
             lucide.createIcons();
         }
+
+        document.getElementById('view-more-btn').addEventListener('click', showMoreWorks);
     </script>
-    <!-- X(Twitter)の実績ポスト埋め込み用 -->
-    <script async src="https://platform.twitter.com/widgets.js" charset="utf-8"></script>
+    <!-- X(Twitter)の実績ポスト埋め込み用スクリプトは、詳細を開いたときだけ読み込みます -->
 </body>
 </html>
